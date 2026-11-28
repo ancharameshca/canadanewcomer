@@ -2,22 +2,21 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  personas,
-  stages,
   servicesFor,
   stageForDays,
-  type PersonaId,
+  type Content,
+  type Persona,
   type Priority,
   type Service,
-  type StageId,
-} from "@/content/sample";
+  type Stage,
+} from "@/content/types";
 
 // Everything personal stays on this device (SPEC.md §9): persona, landing date and done ticks.
 const PROFILE_KEY = "nh.profile.v1";
 const DONE_KEY = "nh.done.v1";
 
 interface Profile {
-  persona: PersonaId;
+  persona: string;
   landingDate: string; // YYYY-MM-DD
 }
 
@@ -51,7 +50,8 @@ function writeJSON(key: string, value: unknown) {
   }
 }
 
-export default function HubApp() {
+export default function HubApp({ content }: { content: Content }) {
+  const { personas, stages, services, config } = content;
   const [mounted, setMounted] = useState(false);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [done, setDone] = useState<string[]>([]);
@@ -80,13 +80,18 @@ export default function HubApp() {
     });
   }
 
+  // A saved persona that was later removed from the Sheet sends the visitor back to the welcome check.
+  const persona = profile ? personas.find((p) => p.id === profile.persona) : undefined;
+  const siteName = config.site_name || "Newcomer Hub";
+
   return (
     <div className="min-h-dvh">
+      {config.banner_text && (
+        <div className="bg-accent px-4 py-2 text-center text-sm text-white">{config.banner_text}</div>
+      )}
       <header className="border-b border-border bg-surface">
         <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
-          <span className="text-lg font-semibold tracking-tight">
-            <span className="text-accent">Newcomer</span> Hub
-          </span>
+          <span className="text-lg font-semibold tracking-tight text-accent">{siteName}</span>
           {profile && (
             <button
               onClick={() => saveProfile(null)}
@@ -99,15 +104,24 @@ export default function HubApp() {
       </header>
 
       <main className="mx-auto max-w-2xl px-4 pb-16 pt-6">
-        {!mounted ? null : profile ? (
-          <Home profile={profile} done={done} onToggle={toggleDone} />
+        {!mounted ? null : profile && persona ? (
+          <Home
+            profile={profile}
+            persona={persona}
+            stages={stages}
+            services={services}
+            done={done}
+            onToggle={toggleDone}
+          />
         ) : (
-          <Welcome onDone={saveProfile} />
+          <Welcome personas={personas} onDone={saveProfile} />
         )}
       </main>
 
       <footer className="mx-auto max-w-2xl px-4 pb-10 text-xs text-muted">
-        Beta · Sample content, not yet reviewed. Your answers stay on this device.
+        Beta
+        {content.source === "sample" && " · Sample content, not yet reviewed"} · Your answers stay
+        on this device.
       </footer>
     </div>
   );
@@ -115,8 +129,14 @@ export default function HubApp() {
 
 /* ---------------- Welcome pre-check ---------------- */
 
-function Welcome({ onDone }: { onDone: (p: Profile) => void }) {
-  const [persona, setPersona] = useState<PersonaId | null>(null);
+function Welcome({
+  personas,
+  onDone,
+}: {
+  personas: Persona[];
+  onDone: (p: Profile) => void;
+}) {
+  const [persona, setPersona] = useState<string | null>(null);
   const [landingDate, setLandingDate] = useState(todayISO());
 
   return (
@@ -139,7 +159,7 @@ function Welcome({ onDone }: { onDone: (p: Profile) => void }) {
                   : "border-border bg-surface hover:border-accent"
               }`}
             >
-              <span className="mr-1.5 text-lg">{p.emoji}</span>
+              <span className="mr-1.5 text-lg">{p.icon}</span>
               {p.label}
             </button>
           ))}
@@ -178,19 +198,24 @@ const priorityLabel: Record<Priority, string> = {
 
 function Home({
   profile,
+  persona,
+  stages,
+  services,
   done,
   onToggle,
 }: {
   profile: Profile;
+  persona: Persona;
+  stages: Stage[];
+  services: Service[];
   done: string[];
   onToggle: (id: string) => void;
 }) {
-  const persona = personas.find((p) => p.id === profile.persona)!;
   const days = daysSince(profile.landingDate);
-  const currentStage = stageForDays(days);
-  const [openStage, setOpenStage] = useState<StageId>(currentStage);
+  const currentStage = stageForDays(stages, days);
+  const [openStage, setOpenStage] = useState<string>(currentStage);
 
-  const mine = useMemo(() => servicesFor(profile.persona), [profile.persona]);
+  const mine = useMemo(() => servicesFor(services, persona.id), [services, persona.id]);
   const critical = mine.filter((s) => s.priority === "critical");
   const criticalDone = critical.filter((s) => done.includes(s.id)).length;
   const pct = critical.length ? Math.round((criticalDone / critical.length) * 100) : 0;
@@ -202,7 +227,7 @@ function Home({
   const intro = (
     <div>
       <p className="text-sm text-muted">
-        {persona.emoji} {persona.label} · {days === 0 ? "Landed today" : `Day ${days} in Canada`}
+        {persona.icon} {persona.label} · {days === 0 ? "Landed today" : `Day ${days} in Canada`}
       </p>
       <h1 className="mt-1 text-2xl font-semibold tracking-tight">
         {persona.show_settling_stages ? "Your settling-in plan" : "Your trip"}
@@ -261,7 +286,7 @@ function Home({
         ))}
       </nav>
       <p className="mt-2 text-xs text-muted">
-        {stages.find((s) => s.id === openStage)!.hint}
+        {stages.find((s) => s.id === openStage)?.sub}
         {openStage === currentStage && " · you are here"}
       </p>
 

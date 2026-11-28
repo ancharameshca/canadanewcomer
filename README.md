@@ -4,18 +4,24 @@ A simple, mobile-first guide for people newly arrived in Canada, organised by
 Day 0 → Week 1 → Month 1 → Beyond and personalised by why they came.
 
 - **Spec:** [SPEC.md](SPEC.md) is the source of truth.
+- **Rules for AI assistants** (Copilot, Claude, …): [AGENTS.md](AGENTS.md).
 - **Live (beta):** https://canadanewcomer.vercel.app
 
 ## Status
 
-UI-only phase. Content comes from `src/content/sample.ts`; the Google Sheets +
-Apps Script backend is not wired in yet. Personal answers (persona, landing
-date, done ticks) are stored only in the visitor's browser.
+Content (checklist items, stages, personas, settings) lives in a Google Sheet and
+is served by a small Apps Script backend (`backend/Code.gs`). Setup steps:
+[docs/BACKEND_SETUP.md](docs/BACKEND_SETUP.md). If the Sheet isn't connected or
+can't be reached, the site falls back to `src/content/sample.ts`.
+
+Personal answers (persona, landing date, done ticks) are stored only in the
+visitor's browser.
 
 ## Run locally
 
 ```bash
 npm install
+cp .env.example .env.local   # optional: fill in to read the real Sheet
 npm run dev
 ```
 
