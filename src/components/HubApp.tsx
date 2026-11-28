@@ -121,7 +121,7 @@ function Welcome({ onDone }: { onDone: (p: Profile) => void }) {
 
   return (
     <div>
-      <h1 className="text-3xl font-semibold tracking-tight">Ramesh Welcome to Canada 🇨🇦</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Ramesh A Welcome to Canada 🇨🇦</h1>
       <p className="mt-2 text-muted">
         Two quick questions so we show what matters to you first.
       </p>
