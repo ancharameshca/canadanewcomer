@@ -4,6 +4,7 @@ A simple, mobile-first guide for people newly arrived in Canada, organised by
 Day 0 → Week 1 → Month 1 → Beyond and personalised by why they came.
 
 - **Spec:** [SPEC.md](SPEC.md) is the source of truth.
+- **Rules for AI assistants** (Copilot, Claude, …): [AGENTS.md](AGENTS.md).
 - **Live (beta):** https://canadanewcomer.vercel.app
 
 ## Status
