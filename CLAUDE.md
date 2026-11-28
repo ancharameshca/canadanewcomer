@@ -16,5 +16,12 @@ Read SPEC.md before making changes; it is the source of truth.
 
 ## Current phase
 
-UI only, sample content in `src/content/sample.ts`, shaped like the Sheet columns
-in SPEC.md §6 so the backend can replace it later without UI changes.
+Phase 1a: content is read from the Google Sheet via `backend/Code.gs`
+(`?action=content`), loaded server-side in `src/content/load.ts` with ISR
+(5 minutes). `src/content/sample.ts` is the fallback and must stay in sync with
+the `SEED` block in `backend/Code.gs`.
+
+- Keep the Apps Script URL/key server-only (`APPS_SCRIPT_URL`, `APPS_SCRIPT_KEY`).
+- Sheet column names follow SPEC.md §6; never rename them in code without the Sheet.
+- The backend is deployed by hand for now (docs/BACKEND_SETUP.md); clasp + GitHub
+  Actions automation, telemetry (`Events`) and DEV/PROD Sheets come next.
