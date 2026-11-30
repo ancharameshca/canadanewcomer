@@ -1,7 +1,8 @@
-# Newcomer Hub (canadanewcomer)
+# New2Calgary (canadanewcomer)
 
-A simple, mobile-first guide for people newly arrived in Canada, organised by
-Day 0 → Week 1 → Month 1 → Beyond and personalised by why they came.
+A simple, mobile-first guide for newcomers settling in Calgary: housing, schools,
+jobs, events, recreation, a first-week checklist and PR pathways. A personalised
+Day 0 → Week 1 → Month 1 → Beyond plan lives at `/plan`.
 
 - **Spec:** [SPEC.md](SPEC.md) is the source of truth.
 - **Rules for AI assistants** (Copilot, Claude, …): [AGENTS.md](AGENTS.md).

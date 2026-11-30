@@ -12,6 +12,8 @@ Read `SPEC.md` before making changes; it is the source of truth for what to buil
 - Next.js (App Router) + TypeScript + Tailwind. The app lives at the repo root
   (Vercel's default Root Directory — do not move it without updating Vercel).
 - Mobile-first, plain language, large tap targets.
+- Images: only use photos we have the rights to (own photos, or free licences like
+  Unsplash/Pexels). Never copy stock photos from site builders (e.g. Airo/GoDaddy Getty images).
 - Privacy: nothing personal leaves the browser. No names, emails, IPs,
   documents or immigration status are ever sent to a server (SPEC.md §9).
   Persona, landing date and done ticks stay in the browser's localStorage.
@@ -23,7 +25,10 @@ Read `SPEC.md` before making changes; it is the source of truth for what to buil
 
 ## Current phase
 
-Phase 1a: content is read from the Google Sheet via `backend/Code.gs`
+Site: New2Calgary (Calgary-focused) home page at `/`, matching the Airo design;
+inner pages are "coming soon" placeholders.
+
+Plan (`/plan`): content is read from the Google Sheet via `backend/Code.gs`
 (`?action=content`), loaded server-side in `src/content/load.ts` with ISR
 (5 minutes). `src/content/sample.ts` is the fallback and must stay in sync with
 the `SEED` block in `backend/Code.gs`.
@@ -37,8 +42,13 @@ the `SEED` block in `backend/Code.gs`.
 
 | Path | What |
 |---|---|
-| `src/components/HubApp.tsx` | The whole resident UI (welcome check + plan) |
-| `src/content/` | Content types, Sheet loader, sample fallback |
+| `src/app/page.tsx` | New2Calgary home page (design copied from Airo) |
+| `src/content/site.ts` | Home page text and links (nav, guides, checklist, PR pathways) |
+| `src/content/images.ts` | Photo slots — placeholders until licensed photos are added |
+| `src/components/site/` | Site header, footer, icons, photo and coming-soon components |
+| `src/app/{housing,schools,jobs,events,recreation,contact}` | "Coming soon" pages |
+| `src/app/plan`, `src/components/HubApp.tsx` | Personalised Day 0 → Beyond plan (reads the Sheet), not in the nav yet |
+| `src/content/{types,load,sample}.ts` | Plan content types, Sheet loader, sample fallback |
 | `backend/Code.gs` | Apps Script backend, pasted into the Sheet |
 | `docs/BACKEND_SETUP.md` | One-time owner setup for the Sheet + Vercel |
 | `.github/workflows/ci.yml` | Lint + build on every pull request |

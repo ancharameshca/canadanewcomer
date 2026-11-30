@@ -1,15 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import { Libre_Baskerville, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const sans = Source_Sans_3({
+  variable: "--font-source-sans",
   subsets: ["latin"],
 });
 
+const serif = Libre_Baskerville({
+  variable: "--font-libre",
+  subsets: ["latin"],
+  weight: ["400", "700"],
+});
+
 export const metadata: Metadata = {
-  title: "Newcomer Hub",
-  description: "Your first days in Canada, one step at a time.",
+  title: "New2Calgary — Your Guide to Settling in Calgary",
+  description:
+    "Housing, schools, jobs, events and recreation — everything newcomers need to settle in Calgary, in one place.",
 };
 
 export const viewport: Viewport = {
@@ -24,7 +31,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} antialiased`}>{children}</body>
+      <body className={`${sans.variable} ${serif.variable} antialiased`}>{children}</body>
     </html>
   );
 }
