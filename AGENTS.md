@@ -12,8 +12,9 @@ Read `SPEC.md` before making changes; it is the source of truth for what to buil
 - Next.js (App Router) + TypeScript + Tailwind. The app lives at the repo root
   (Vercel's default Root Directory — do not move it without updating Vercel).
 - Mobile-first, plain language, large tap targets.
-- Images: only use photos we have the rights to (own photos, or free licences like
-  Unsplash/Pexels). Never copy stock photos from site builders (e.g. Airo/GoDaddy Getty images).
+- Images: only use photos we have the rights to (own photos, CC0/CC BY, Unsplash/Pexels
+  licences). Never copy stock photos from site builders (e.g. Airo/GoDaddy Getty images).
+  Every CC BY photo must have an accurate credit in `src/content/images.ts`.
 - Privacy: nothing personal leaves the browser. No names, emails, IPs,
   documents or immigration status are ever sent to a server (SPEC.md §9).
   Persona, landing date and done ticks stay in the browser's localStorage.
@@ -44,7 +45,7 @@ the `SEED` block in `backend/Code.gs`.
 |---|---|
 | `src/app/page.tsx` | New2Calgary home page (design copied from Airo) |
 | `src/content/site.ts` | Home page text and links (nav, guides, checklist, PR pathways) |
-| `src/content/images.ts` | Photo slots — placeholders until licensed photos are added |
+| `src/content/images.ts`, `src/content/images/` | Site photos (Wikimedia Commons, CC0/CC BY) and their credits, shown on `/credits` |
 | `src/components/site/` | Site header, footer, icons, photo and coming-soon components |
 | `src/app/{housing,schools,jobs,events,recreation,contact}` | "Coming soon" pages |
 | `src/app/plan`, `src/components/HubApp.tsx` | Personalised Day 0 → Beyond plan (reads the Sheet), not in the nav yet |
