@@ -2,6 +2,7 @@ import Link from "next/link";
 import Icon from "@/components/site/Icon";
 import Photo from "@/components/site/Photo";
 import SiteShell from "@/components/site/SiteShell";
+import type { ImageSlot } from "@/content/images";
 import { checklist, guides, prAllHref, prPathways, quickLinks, trust } from "@/content/site";
 
 const isExternal = (href: string) => href.startsWith("http");
@@ -44,7 +45,7 @@ export default function HomePage() {
       {/* Hero */}
       <section className="relative isolate flex min-h-[560px] items-center justify-center overflow-hidden md:min-h-[680px]">
         <div className="absolute inset-0 -z-20">
-          <Photo slot="hero" />
+          <Photo slot="hero" priority sizes="100vw" />
         </div>
         <div className="absolute inset-0 -z-10 bg-brand/55" />
         <div className="mx-auto max-w-3xl px-4 py-20 text-center sm:px-6">
@@ -89,10 +90,10 @@ export default function HomePage() {
         </div>
 
         <div className="mt-12 grid gap-5 md:grid-cols-3">
-          <GuideCard guide={housing} large tone={0} className="md:col-span-2 md:row-span-2 min-h-[320px] md:min-h-[400px]" />
-          <GuideCard guide={schools} tone={1} className="min-h-[200px] md:row-span-2" />
-          {bottomGuides.map((g, i) => (
-            <GuideCard key={g.key} guide={g} tone={i + 2} className="min-h-[200px]" />
+          <GuideCard guide={housing} large className="md:col-span-2 md:row-span-2 min-h-[320px] md:min-h-[400px]" />
+          <GuideCard guide={schools} className="min-h-[200px] md:row-span-2" />
+          {bottomGuides.map((g) => (
+            <GuideCard key={g.key} guide={g} className="min-h-[200px]" />
           ))}
         </div>
       </section>
@@ -129,7 +130,7 @@ export default function HomePage() {
             </ol>
           </div>
           <div className="relative min-h-[360px] overflow-hidden rounded-2xl shadow-xl lg:sticky lg:top-24 lg:h-[640px]">
-            <Photo slot="settlement" tone={3} />
+            <Photo slot="settlement" />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-6">
               <p className="font-semibold text-white">Get your essentials sorted in week one.</p>
             </div>
@@ -148,8 +149,8 @@ export default function HomePage() {
               gather the right documents.
             </p>
           </div>
-          <div className="h-56 overflow-hidden rounded-2xl shadow-lg md:h-64">
-            <Photo slot="prPathway" tone={2} />
+          <div className="relative h-56 overflow-hidden rounded-2xl shadow-lg md:h-64">
+            <Photo slot="prPathway" />
           </div>
         </div>
 
@@ -233,12 +234,10 @@ export default function HomePage() {
 function GuideCard({
   guide,
   large = false,
-  tone,
   className = "",
 }: {
   guide: (typeof guides)[number];
   large?: boolean;
-  tone: number;
   className?: string;
 }) {
   const external = isExternal(guide.href);
@@ -248,7 +247,7 @@ function GuideCard({
       className={`group relative isolate flex overflow-hidden rounded-2xl shadow-md transition hover:shadow-xl ${className}`}
     >
       <div className="absolute inset-0 -z-20 transition duration-500 group-hover:scale-105">
-        <Photo slot={guide.key} tone={tone} />
+        <Photo slot={guide.key as ImageSlot} sizes={large ? "(min-width: 768px) 66vw, 100vw" : "(min-width: 768px) 33vw, 100vw"} />
       </div>
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
       <div className={`mt-auto ${large ? "p-7" : "p-5"}`}>
