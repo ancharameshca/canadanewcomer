@@ -36,11 +36,22 @@
   --color-accent-soft: var(--accent-soft);
   --color-critical: var(--critical);
   --color-critical-soft: var(--critical-soft);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-source-sans);
+  --font-serif: var(--font-libre);
+
+  /* New2Calgary brand (site pages) */
+  --color-brand: #1a6db5;
+  --color-brand-dark: #155a96;
+  --color-brand-soft: #e8f1fa;
+  --color-ember: #b5621a;
+  --color-ember-dark: #9a5216;
+  --color-ember-soft: #fbf0e6;
+  --color-ink: #0a0a0a;
+  --color-body: #4b5563;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-source-sans), system-ui, sans-serif;
 }
