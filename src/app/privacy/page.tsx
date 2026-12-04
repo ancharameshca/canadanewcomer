@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import SiteShell from "@/components/site/SiteShell";
+import { contactEmail } from "@/content/site";
 
 export const metadata: Metadata = { title: "Privacy — New2Calgary" };
 
@@ -35,6 +36,15 @@ export default function PrivacyPage() {
         <p className="mt-3 text-body">
           The anonymous counts are stored in a private Google Sheet that only the site owner can open. The site is
           hosted on Vercel. We don&apos;t sell or share this data and we don&apos;t use advertising trackers.
+        </p>
+
+        <h2 className="mt-10 font-serif text-2xl font-bold text-ink">Questions</h2>
+        <p className="mt-3 text-body">
+          Email{" "}
+          <a href={`mailto:${contactEmail}`} className="font-semibold text-brand hover:underline">
+            {contactEmail}
+          </a>
+          .
         </p>
       </section>
     </SiteShell>

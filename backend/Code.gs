@@ -343,6 +343,7 @@ var SEED = {
     { key: 'site_name', value: 'Newcomer Hub' },
     { key: 'tagline', value: 'Your first days in Canada, one step at a time.' },
     { key: 'banner_text', value: '' },
-    { key: 'default_lang', value: 'en' }
+    { key: 'default_lang', value: 'en' },
+    { key: 'contact_email', value: 'info.new2calgary@gmail.com' }
   ]
 };

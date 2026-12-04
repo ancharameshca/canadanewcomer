@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { contactEmail } from "@/content/site";
 import Icon from "./Icon";
 
 const settleIn = [
@@ -44,6 +45,11 @@ export default function SiteFooter() {
             </p>
             <p className="mt-4 flex items-center gap-1.5 text-xs text-white/75">
               <Icon name="pin" className="h-3.5 w-3.5" /> Calgary, Alberta, Canada
+            </p>
+            <p className="mt-2 text-xs text-white/75">
+              <a href={`mailto:${contactEmail}`} className="hover:text-white hover:underline">
+                {contactEmail}
+              </a>
             </p>
           </div>
           <Column title="Settle in" links={settleIn} />
