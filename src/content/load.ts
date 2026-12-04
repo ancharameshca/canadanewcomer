@@ -70,35 +70,76 @@ function toServices(rows: Row[], stageIds: Set<string>): Service[] {
     .sort((a, b) => a.sort - b.sort);
 }
 
-export async function loadContent(): Promise<Content> {
-  const url = process.env.APPS_SCRIPT_URL;
-  const key = process.env.APPS_SCRIPT_KEY;
-  if (!url || !key) return sampleContent;
+/** Why the site is (or isn't) using the Sheet. Never contains the URL or key. */
+export interface BackendStatus {
+  configured: boolean; // both env vars present
+  urlLooksRight: boolean; // https://script.google.com/macros/s/…/exec
+  source: "sheet" | "sample";
+  reason: string; // short machine-readable reason, "ok" when connected
+  counts?: { personas: number; stages: number; services: number };
+}
 
+const BACKEND_ERRORS = new Set(["unauthorized", "unknown_action", "server_error"]);
+
+export async function loadContentWithStatus(revalidate = 300): Promise<{ content: Content; status: BackendStatus }> {
+  const url = (process.env.APPS_SCRIPT_URL ?? "").trim();
+  const key = (process.env.APPS_SCRIPT_KEY ?? "").trim();
+  const base = {
+    configured: Boolean(url && key),
+    urlLooksRight: /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url),
+  };
+  const fallback = (reason: string, err?: unknown) => {
+    if (err !== undefined) console.error(`[content] falling back to sample content (${reason}):`, err);
+    return { content: sampleContent, status: { ...base, source: "sample" as const, reason } };
+  };
+  if (!base.configured) return fallback("not_configured");
+
+  let res: Response;
   try {
-    const res = await fetch(`${url}?action=content&key=${encodeURIComponent(key)}`, {
-      next: { revalidate: 300 },
-      signal: AbortSignal.timeout(8000),
+    res = await fetch(`${url}?action=content&key=${encodeURIComponent(key)}`, {
+      next: { revalidate },
+      signal: AbortSignal.timeout(15_000), // Apps Script can be slow on a cold start
     });
-    const body = (await res.json()) as {
-      ok?: boolean;
-      data?: { personas?: Row[]; stages?: Row[]; services?: Row[]; config?: Record<string, unknown> };
-    };
-    if (!body.ok || !body.data) throw new Error("backend returned ok=false");
-
-    const personas = toPersonas(body.data.personas ?? []);
-    const stages = toStages(body.data.stages ?? []);
-    const services = toServices(body.data.services ?? [], new Set(stages.map((s) => s.id)));
-    if (!personas.length || !stages.length || !services.length) {
-      throw new Error("a required tab is empty or invalid");
-    }
-
-    const config: Record<string, string> = {};
-    for (const [k, v] of Object.entries(body.data.config ?? {})) config[k] = str(v);
-
-    return { personas, stages, services, config, source: "sheet" };
   } catch (err) {
-    console.error("[content] falling back to sample content:", err);
-    return sampleContent;
+    return fallback(err instanceof Error && err.name === "TimeoutError" ? "timeout" : "network_error", err);
   }
+  if (!res.ok) return fallback(`http_${res.status}`, res.statusText);
+
+  let body: {
+    ok?: boolean;
+    error?: string;
+    data?: { personas?: Row[]; stages?: Row[]; services?: Row[]; config?: Record<string, unknown> };
+  };
+  const text = await res.text();
+  try {
+    body = JSON.parse(text);
+  } catch {
+    // Usually a Google sign-in/error page: deployment access isn't "Anyone" or the URL is wrong.
+    return fallback("not_json", text.slice(0, 120));
+  }
+  if (!body.ok || !body.data) {
+    const e = String(body.error ?? "");
+    return fallback(`backend_${BACKEND_ERRORS.has(e) ? e : "error"}`, e);
+  }
+
+  const personas = toPersonas(body.data.personas ?? []);
+  const stages = toStages(body.data.stages ?? []);
+  const services = toServices(body.data.services ?? [], new Set(stages.map((s) => s.id)));
+  const counts = { personas: personas.length, stages: stages.length, services: services.length };
+  if (!personas.length || !stages.length || !services.length) {
+    const r = fallback("empty_tab", counts);
+    return { ...r, status: { ...r.status, counts } };
+  }
+
+  const config: Record<string, string> = {};
+  for (const [k, v] of Object.entries(body.data.config ?? {})) config[k] = str(v);
+
+  return {
+    content: { personas, stages, services, config, source: "sheet" },
+    status: { ...base, source: "sheet", reason: "ok", counts },
+  };
+}
+
+export async function loadContent(): Promise<Content> {
+  return (await loadContentWithStatus()).content;
 }
