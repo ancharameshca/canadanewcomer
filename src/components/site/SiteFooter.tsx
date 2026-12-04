@@ -51,7 +51,10 @@ export default function SiteFooter() {
         </div>
         <div className="mt-10 flex flex-col gap-2 border-t border-white/20 pt-6 text-xs text-white/75 sm:flex-row sm:justify-between">
           <p>© {new Date().getFullYear()} New2Calgary. Made with care for newcomers.</p>
-          <p className="flex gap-4">
+          <p className="flex flex-wrap gap-4">
+            <Link href="/privacy" className="hover:text-white hover:underline">
+              We count visits anonymously
+            </Link>
             <Link href="/credits" className="hover:text-white hover:underline">
               Photo credits
             </Link>

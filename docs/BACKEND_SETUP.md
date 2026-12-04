@@ -78,6 +78,19 @@ Never paste the key into GitHub, a chat, or any file in the repo.
 If a row is filled in wrongly (unknown stage, missing title) it is simply skipped.
 If the whole Sheet can't be read, the site quietly falls back to the sample content.
 
+## Seeing how many people use the site
+
+Visits are counted anonymously into the **Events** tab (a random browser ID and the event
+name — no names, emails or IP addresses). To see the numbers, open the Sheet and choose
+**Newcomer Hub → Usage report**. It (re)builds a **Usage** tab with:
+
+- Users today / last 7 days / last 30 days / all time
+- Repeat users (came back on 2 or more different days)
+- Retention D1, D7, D30 (shown once at least 10 people are in the group)
+- A day-by-day table of users and new users
+
+Run it again whenever you want fresh numbers. Don't edit the Events tab by hand.
+
 ## Updating the backend code later
 
 When `backend/Code.gs` changes in GitHub: paste the new version into Apps Script, Save, then
