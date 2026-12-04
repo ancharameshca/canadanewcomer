@@ -3,7 +3,7 @@ import Icon from "@/components/site/Icon";
 import Photo from "@/components/site/Photo";
 import SiteShell from "@/components/site/SiteShell";
 import type { ImageSlot } from "@/content/images";
-import { checklist, guides, prAllHref, prPathways, quickLinks, trust } from "@/content/site";
+import { checklist, disclaimer, guides, prAllHref, prPathways, quickLinks, trust } from "@/content/site";
 
 const isExternal = (href: string) => href.startsWith("http");
 
@@ -189,6 +189,10 @@ export default function HomePage() {
           >
             Explore all PR pathways <Icon name="external" />
           </a>
+          <p className="mx-auto mt-6 max-w-2xl text-xs leading-relaxed text-body">
+            For immigration advice about your own situation, talk to a licensed immigration consultant (RCIC) or a
+            lawyer. {disclaimer}
+          </p>
         </div>
       </section>
 

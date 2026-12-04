@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { contactEmail } from "@/content/site";
+import { contactEmail, disclaimer } from "@/content/site";
 import Icon from "./Icon";
 
 const settleIn = [
@@ -55,7 +55,8 @@ export default function SiteFooter() {
           <Column title="Settle in" links={settleIn} />
           <Column title="Explore" links={explore} />
         </div>
-        <div className="mt-10 flex flex-col gap-2 border-t border-white/20 pt-6 text-xs text-white/75 sm:flex-row sm:justify-between">
+        <p className="mt-10 max-w-3xl text-xs leading-relaxed text-white/70">{disclaimer}</p>
+        <div className="mt-6 flex flex-col gap-2 border-t border-white/20 pt-6 text-xs text-white/75 sm:flex-row sm:justify-between">
           <p>© {new Date().getFullYear()} New2Calgary. Made with care for newcomers.</p>
           <p className="flex flex-wrap gap-4">
             <Link href="/privacy" className="hover:text-white hover:underline">

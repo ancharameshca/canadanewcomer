@@ -87,7 +87,7 @@ export const checklist = [
   },
   {
     title: "Alberta Health Card (AHCIP)",
-    body: "Register for Alberta Health Care Insurance Plan within 3 months of arriving. Coverage begins after a 3-month waiting period — get private insurance in the meantime.",
+    body: "Apply for the Alberta Health Care Insurance Plan within 3 months of establishing residency. If you moved from outside Canada, you may be covered from the date you became a resident; if you moved from another province, coverage usually starts on the first day of the third month — consider private insurance for any gap.",
     cta: "Register for AHCIP",
     href: "https://www.alberta.ca/ahcip",
   },
@@ -101,7 +101,7 @@ export const checklist = [
     title: "Alberta Registry Services",
     body: "Visit an Alberta Registry agent to get your Alberta ID or driver's licence, register a vehicle, and access other provincial services.",
     cta: "Find a registry",
-    href: "https://www.alberta.ca/registry-agent-services",
+    href: "https://www.alberta.ca/ahcip-registry-locations",
   },
   {
     title: "Canada Child Benefit (CCB)",
@@ -127,7 +127,7 @@ export const prPathways = [
   {
     title: "Alberta Advantage Immigration Program (AAIP)",
     level: "Provincial",
-    body: "Alberta's Provincial Nominee Program. Streams include Alberta Opportunity, Rural Renewal, and the International Graduate stream for those already in Alberta.",
+    body: "Alberta's Provincial Nominee Program. Worker streams include Alberta Opportunity, Alberta Express Entry, Rural Renewal, and Tourism and Hospitality; there are also entrepreneur and graduate entrepreneur streams.",
     href: "https://www.alberta.ca/aaip",
   },
   {
@@ -139,7 +139,7 @@ export const prPathways = [
   {
     title: "Caregiver Programs",
     level: "Federal",
-    body: "Home Child Care Provider and Home Support Worker pilots allow caregivers working in Canada to apply for PR after gaining Canadian work experience.",
+    body: "Canada has run several caregiver pathways to PR. The Home Child Care Provider and Home Support Worker pilots closed in 2024, and the newer Home Care Worker Immigration pilots are also closed to new applications — check IRCC for the latest intake.",
     href: "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/caregivers.html",
   },
 ];
@@ -161,6 +161,10 @@ export const trust = [
     body: "Shaped by the experiences of newcomers who've already made Calgary home.",
   },
 ];
+
+// Shown in the footer and under the PR pathways. The site gives general information only.
+export const disclaimer =
+  "New2Calgary is an independent community guide. It is not affiliated with any government, and it gives general information only — not legal or immigration advice. Rules change; always check the official source before you act.";
 
 // Public contact address shown in the footer, Contact and Privacy pages.
 export const contactEmail = "info.new2calgary@gmail.com";
