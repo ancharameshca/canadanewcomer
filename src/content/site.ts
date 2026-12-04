@@ -161,3 +161,6 @@ export const trust = [
     body: "Shaped by the experiences of newcomers who've already made Calgary home.",
   },
 ];
+
+// Public contact address shown in the footer, Contact and Privacy pages.
+export const contactEmail = "info.new2calgary@gmail.com";
