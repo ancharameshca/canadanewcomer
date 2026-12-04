@@ -6,6 +6,7 @@ Day 0 → Week 1 → Month 1 → Beyond plan lives at `/plan`.
 
 - **Spec:** [SPEC.md](SPEC.md) is the source of truth.
 - **Rules for AI assistants** (Copilot, Claude, …): [AGENTS.md](AGENTS.md).
+- **Status, open to-dos and decisions:** [docs/STATUS.md](docs/STATUS.md).
 - **Live (beta):** https://canadanewcomer.vercel.app
 
 ## Status
