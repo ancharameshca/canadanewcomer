@@ -6,6 +6,8 @@ This is the single source of these rules — `CLAUDE.md` and
 `.github/copilot-instructions.md` only point here. Edit this file, not those.
 
 Read `SPEC.md` before making changes; it is the source of truth for what to build.
+Then read `docs/STATUS.md`: current status, open items and past decisions (and why).
+Update `docs/STATUS.md` in the same pull request whenever you finish or add an item.
 
 ## Rules
 
@@ -61,5 +63,6 @@ added to the allow-lists in `src/app/api/event/route.ts` and `backend/Code.gs`, 
 | `src/lib/telemetry.ts`, `src/components/Telemetry.tsx`, `src/app/api/event` | Anonymous visit counting |
 | `src/app/privacy` | Privacy notice (what is and isn't collected) |
 | `backend/Code.gs` | Apps Script backend, pasted into the Sheet |
+| `docs/STATUS.md` | Current status, open to-dos and decisions — keep it updated |
 | `docs/BACKEND_SETUP.md` | One-time owner setup for the Sheet + Vercel |
 | `.github/workflows/ci.yml` | Lint + build on every pull request |
