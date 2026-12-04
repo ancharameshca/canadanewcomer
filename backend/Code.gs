@@ -10,10 +10,14 @@
  *   3. Deploy → New deployment → Web app (Execute as: Me, Who has access: Anyone).
  *
  * Endpoints (all need ?key=<API_KEY>):
- *   GET ?action=content   → { ok, data: { services, stages, personas, pages, config } }
+ *   GET  ?action=content  → { ok, data: { services, stages, personas, pages, config } }
+ *   POST ?action=event    body { events: [...] } → appends anonymous rows to Events (SPEC.md §8)
  *
  * Only rows with status "live" are returned from Services and Pages.
- * No personal data is stored or returned.
+ * No personal data is stored or returned: Events holds only a random browser ID,
+ * the event name, and coarse context (service, stage, persona, region).
+ *
+ * "Newcomer Hub → Usage report" fills the Usage tab: users, repeat users, retention.
  */
 
 var CACHE_KEY = 'content_v1';
@@ -40,6 +44,22 @@ function doGet(e) {
 
   try {
     if (p.action === 'content') return json_({ ok: true, data: getContent_() });
+    return json_({ ok: false, error: 'unknown_action' });
+  } catch (err) {
+    console.error(err);
+    return json_({ ok: false, error: 'server_error' });
+  }
+}
+
+function doPost(e) {
+  var p = (e && e.parameter) || {};
+  if (!checkKey_(p.key)) return json_({ ok: false, error: 'unauthorized' });
+
+  try {
+    if (p.action === 'event') {
+      var body = JSON.parse((e.postData && e.postData.contents) || '{}');
+      return json_({ ok: true, data: { saved: appendEvents_(body.events) } });
+    }
     return json_({ ok: false, error: 'unknown_action' });
   } catch (err) {
     console.error(err);
@@ -97,6 +117,117 @@ function rows_(ss, name) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Telemetry (SPEC.md §8) — anonymous only                              */
+/* ------------------------------------------------------------------ */
+
+var EVENT_NAMES = ['landing', 'welcome_done', 'view_service', 'start_service', 'complete_service'];
+var ANON_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+var SLUG_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
+var REPORT_TZ = 'America/Edmonton';
+
+/** Validates a batch (max 20) against the allow-list and appends it. Returns the number saved. */
+function appendEvents_(events) {
+  if (!Array.isArray(events)) return 0;
+  var ts = new Date().toISOString();
+  var rows = [];
+  events.slice(0, 20).forEach(function (ev) {
+    if (!ev || typeof ev !== 'object') return;
+    var anon = String(ev.anon_id || '');
+    var name = String(ev.event || '');
+    if (!ANON_ID_RE.test(anon) || EVENT_NAMES.indexOf(name) < 0) return;
+    var slug = function (v) { v = String(v || ''); return SLUG_RE.test(v) ? v : ''; };
+    var region = String(ev.region || '');
+    rows.push([ts, anon, name, slug(ev.service_id), slug(ev.stage), slug(ev.persona),
+               /^[A-Z]{2}$/.test(region) ? region : 'unknown']);
+  });
+  if (!rows.length) return 0;
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Events');
+    if (!sheet) throw new Error('Events tab missing — run setup');
+    sheet.getRange(sheet.getLastRow() + 1, 1, rows.length, rows[0].length)
+      .setNumberFormat('@') // keep the ISO timestamp as text
+      .setValues(rows);
+  } finally {
+    lock.releaseLock();
+  }
+  return rows.length;
+}
+
+/**
+ * Builds the Usage tab from Events (SPEC.md §8.3). Days are calendar days in Calgary time.
+ * Retention cohorts smaller than 10 users are hidden (SPEC.md §8.4).
+ */
+function usageReport() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var events = rows_(ss, 'Events');
+  var dayOf = function (iso) { return Utilities.formatDate(new Date(iso), REPORT_TZ, 'yyyy-MM-dd'); };
+  var today = Utilities.formatDate(new Date(), REPORT_TZ, 'yyyy-MM-dd');
+  var dayNum = function (d) { return Math.round(Date.parse(d + 'T00:00:00Z') / 86400000); };
+  var t = dayNum(today);
+
+  var days = {};        // anon_id -> { day: true }
+  var byDay = {};       // day -> { anon_id: true }
+  events.forEach(function (r) {
+    if (!r.anon_id || !r.ts || isNaN(Date.parse(r.ts))) return;
+    var d = dayOf(r.ts);
+    (days[r.anon_id] = days[r.anon_id] || {})[d] = true;
+    (byDay[d] = byDay[d] || {})[r.anon_id] = true;
+  });
+
+  var ids = Object.keys(days);
+  var first = {};
+  ids.forEach(function (id) { first[id] = Object.keys(days[id]).sort()[0]; });
+  var activeWithin = function (n) {
+    return ids.filter(function (id) {
+      return Object.keys(days[id]).some(function (d) { return t - dayNum(d) < n; });
+    }).length;
+  };
+  var repeat = ids.filter(function (id) { return Object.keys(days[id]).length >= 2; }).length;
+
+  var retention = function (n) {
+    var cohort = ids.filter(function (id) { return t - dayNum(first[id]) >= n; });
+    if (cohort.length < 10) return ['not enough data yet', cohort.length];
+    var back = cohort.filter(function (id) {
+      var target = Utilities.formatDate(new Date((dayNum(first[id]) + n) * 86400000), 'UTC', 'yyyy-MM-dd');
+      return days[id][target];
+    }).length;
+    return [Math.round((back / cohort.length) * 100) + '%', cohort.length];
+  };
+
+  var out = [
+    ['Usage report', 'Updated ' + Utilities.formatDate(new Date(), REPORT_TZ, 'yyyy-MM-dd HH:mm') + ' (Calgary time)', ''],
+    ['', '', ''],
+    ['Metric', 'Value', 'Notes'],
+    ['Users today', activeWithin(1), 'Distinct browsers'],
+    ['Users, last 7 days', activeWithin(7), ''],
+    ['Users, last 30 days', activeWithin(30), ''],
+    ['Users, all time', ids.length, ''],
+    ['Repeat users', repeat, 'Came back on 2+ different days'],
+  ];
+  [1, 7, 30].forEach(function (n) {
+    var r = retention(n);
+    out.push(['Retention D' + n, r[0], 'Share back exactly ' + n + ' day(s) after first visit · cohort ' + r[1]]);
+  });
+  out.push(['', '', ''], ['Date', 'Users', 'New users']);
+  Object.keys(byDay).sort().reverse().slice(0, 60).forEach(function (d) {
+    var users = Object.keys(byDay[d]);
+    out.push([d, users.length, users.filter(function (id) { return first[id] === d; }).length]);
+  });
+
+  var sheet = ss.getSheetByName('Usage') || ss.insertSheet('Usage');
+  sheet.clear();
+  sheet.getRange(1, 1, out.length, 3).setValues(out);
+  sheet.getRange(1, 1).setFontWeight('bold').setFontSize(14);
+  sheet.getRange(3, 1, 1, 3).setFontWeight('bold');
+  sheet.getRange(out.length - Math.min(Object.keys(byDay).length, 60), 1, 1, 3).setFontWeight('bold');
+  sheet.autoResizeColumns(1, 3);
+  ss.setActiveSheet(sheet);
+}
+
+/* ------------------------------------------------------------------ */
 /* Sheet menu                                                           */
 /* ------------------------------------------------------------------ */
 
@@ -104,6 +235,7 @@ function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('Newcomer Hub')
     .addItem('Publish changes', 'publishChanges')
+    .addItem('Usage report', 'usageReport')
     .addItem('Show API key', 'showApiKey')
     .addToUi();
 }

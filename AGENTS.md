@@ -37,7 +37,15 @@ the `SEED` block in `backend/Code.gs`.
 - Keep the Apps Script URL and key server-only (`APPS_SCRIPT_URL`, `APPS_SCRIPT_KEY`).
 - Sheet column names follow SPEC.md §6; never rename them in code without the Sheet.
 - The backend is deployed by hand for now (docs/BACKEND_SETUP.md); clasp + GitHub
-  Actions automation, telemetry (`Events`) and DEV/PROD Sheets come next.
+  Actions automation and DEV/PROD Sheets come next.
+
+Telemetry (SPEC.md §8): anonymous only. `src/lib/telemetry.ts` keeps a random UUID in
+the browser and batches `landing`, `welcome_done` and `complete_service` events to
+`POST /api/event`, which allow-lists fields, rate-limits by IP (never stored) and
+forwards to Apps Script `?action=event` → the `Events` tab. Never add names, emails,
+dates, free text or anything else personal to an event; any new field must also be
+added to the allow-lists in `src/app/api/event/route.ts` and `backend/Code.gs`, and to
+`/privacy`. Usage numbers: Sheet menu **Newcomer Hub → Usage report** (Usage tab).
 
 ## Where things are
 
@@ -50,6 +58,8 @@ the `SEED` block in `backend/Code.gs`.
 | `src/app/{housing,schools,jobs,events,recreation,contact}` | "Coming soon" pages |
 | `src/app/plan`, `src/components/HubApp.tsx` | Personalised Day 0 → Beyond plan (reads the Sheet), not in the nav yet |
 | `src/content/{types,load,sample}.ts` | Plan content types, Sheet loader, sample fallback |
+| `src/lib/telemetry.ts`, `src/components/Telemetry.tsx`, `src/app/api/event` | Anonymous visit counting |
+| `src/app/privacy` | Privacy notice (what is and isn't collected) |
 | `backend/Code.gs` | Apps Script backend, pasted into the Sheet |
 | `docs/BACKEND_SETUP.md` | One-time owner setup for the Sheet + Vercel |
 | `.github/workflows/ci.yml` | Lint + build on every pull request |

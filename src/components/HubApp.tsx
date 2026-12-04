@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   servicesFor,
   stageForDays,
@@ -10,6 +11,7 @@ import {
   type Service,
   type Stage,
 } from "@/content/types";
+import { track } from "@/lib/telemetry";
 
 // Everything personal stays on this device (SPEC.md §9): persona, landing date and done ticks.
 const PROFILE_KEY = "nh.profile.v1";
@@ -64,6 +66,10 @@ export default function HubApp({ content }: { content: Content }) {
 
   function saveProfile(p: Profile | null) {
     setProfile(p);
+    if (p) {
+      const stage = stageForDays(stages, daysSince(p.landingDate));
+      track("welcome_done", { persona: p.persona, stage }); // persona and stage only, never the date
+    }
     if (p) writeJSON(PROFILE_KEY, p);
     else {
       try {
@@ -73,6 +79,10 @@ export default function HubApp({ content }: { content: Content }) {
   }
 
   function toggleDone(id: string) {
+    if (!done.includes(id) && profile) {
+      const s = services.find((x) => x.id === id);
+      track("complete_service", { service_id: id, stage: s?.stage, persona: profile.persona });
+    }
     setDone((prev) => {
       const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
       writeJSON(DONE_KEY, next);
@@ -121,7 +131,10 @@ export default function HubApp({ content }: { content: Content }) {
       <footer className="mx-auto max-w-2xl px-4 pb-10 text-xs text-muted">
         Beta
         {content.source === "sample" && " · Sample content, not yet reviewed"} · Your answers stay
-        on this device.
+        on this device. We count visits anonymously ·{" "}
+        <Link href="/privacy" className="underline underline-offset-2">
+          Privacy
+        </Link>
       </footer>
     </div>
   );
