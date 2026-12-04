@@ -329,7 +329,7 @@ var SEED = {
     svc_('travel-insurance', 'd0', 'critical', VISITORS, 5, 'Check your travel insurance', "Visitors aren't covered by provincial health plans — keep your policy handy."),
     svc_('sin', 'd1', 'critical', 'work,study,pr,family,other', 1, 'Apply for your SIN', 'Your Social Insurance Number is needed to work and to get paid.', 'https://www.canada.ca/en/employment-social-development/services/sin.html'),
     svc_('bank', 'd1', 'critical', SETTLERS, 2, 'Open a bank account', 'Most big banks have newcomer packages with no monthly fees for a year.'),
-    svc_('health-card', 'd1', 'critical', SETTLERS, 3, 'Apply for your provincial health card', 'In Ontario this is OHIP. Apply in person at ServiceOntario with your documents.'),
+    svc_('health-card', 'd1', 'critical', SETTLERS, 3, 'Apply for your provincial health card', 'In Alberta this is AHCIP. Apply within 3 months of establishing residency.'),
     svc_('local-sights', 'd1', 'later', VISITORS, 4, 'Things to see nearby', 'A short list of free places worth a visit in your city.'),
     svc_('housing', 'w2', 'critical', SETTLERS, 1, 'Find longer-term housing', 'How renting works, what a lease includes, and red flags to avoid.'),
     svc_('credit', 'w2', 'soon', SETTLERS, 2, 'Start building credit history', 'A secured credit card used lightly is the usual first step.'),
